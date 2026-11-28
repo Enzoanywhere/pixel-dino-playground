@@ -74,6 +74,15 @@
 - Python 3（用于启动本地静态服务，仅此而已，不需要 pip 安装任何包）。
 - 已内置 MediaPipe 运行时与模型（约 33 MB），**运行时完全离线**，无需 downloads。
 
+## 开发与测试
+
+做端到端测试时**不要**在 `/tmp` 下手动建 Chrome profile——那样每次都会下载 Safe Browsing 列表、证书吊销表、优化模型等缓存，单个目录就能长到 100–200 MB，而且进程没退干净时目录会被占用、删不掉。工程内已备好两个脚本：
+
+- `tools/test-browser.sh [端口] [网址]`：启动测试用无头 Chrome（默认端口 9223、打开 `about:blank`）。临时 profile 固定在 `.tmp/chrome-test-profile`，后台下载和组件更新全部关闭，正常退出或按 Ctrl+C 时自动杀进程并删目录。
+- `tools/clean.sh`：异常中断后的兜底清理，只清本工程 `.tmp/` 下的测试进程和文件，不碰日常 Chrome。
+
+测试临时文件统一放工程内 `.tmp/`，已加入 `.gitignore`，不会进版本库，也不用等系统重启回收。
+
 ## 项目结构
 
 ```
@@ -89,6 +98,10 @@ pixel-mirror/
 ├── audio.js            程序化芯片音乐、音效、中文语音
 ├── serve.py            本地静态服务
 ├── start.command       macOS 一键启动
+├── tools/
+│   ├── test-browser.sh 测试用无头 Chrome（自动清理临时文件）
+│   └── clean.sh        异常中断后的兜底清理
+├── .tmp/               测试临时目录（gitignore，自动清理）
 ├── vendor/mediapipe/   本地化的 MediaPipe 运行时与模型
 └── docs/screenshot.png 封面截图
 ```

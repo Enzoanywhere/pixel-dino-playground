@@ -21,3 +21,4 @@ _test_*
 *.log
 *.tmp
 *.bak
+.tmp/
