@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小恐龙像素乐园</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2362c46b'/%3E%3Crect x='3' y='3' width='3' height='3' fill='%23fffdf5'/%3E%3Crect x='10' y='3' width='3' height='3' fill='%23fffdf5'/%3E%3Crect x='6' y='10' width='4' height='2' fill='%23ff8fa3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>小恐龙像素乐园</h1>
+        <p id="statusLine">正在准备摄像头…</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="btnMusic" class="chip" type="button">音乐风格</button>
+      <button id="btnSettings" class="chip" type="button">设置</button>
+      <button id="btnMute" class="chip chip-icon" type="button" aria-label="静音">声音开</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="stageCanvas"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="hud" aria-hidden="true"><i id="progressBar"></i></div>
+    <div id="praise" class="praise" aria-live="polite"></div>
+    <div id="score" class="score"></div>
+    <div id="gamePrompt" class="game-prompt"></div>
+    <div id="farHint" class="far-hint">靠近一点，小恐龙会模仿你！</div>
+  </main>
+
+  <nav class="gamebar" aria-label="游戏选择">
+    <button class="game-btn active" type="button" data-game="mirror">
+      <svg class="pixel-svg" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6 2h8v2h3v10h-2v2h-3v2H8v-2H5v-2H3V4h3zm1 6h2v2H7zm5 0h2v2h-2zM7 12h6v2H7z"/></svg>
+      <span>像素小伙伴</span>
+    </button>
+    <button class="game-btn" type="button" data-game="feed">
+      <svg class="pixel-svg" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 3h6v2h-2v2h3l2 2v6h-2v2H6v-2H4v-6l2-2h3V5H7zm1 9h4v2H8z"/></svg>
+      <span>喂饱小恐龙</span>
+    </button>
+    <button class="game-btn" type="button" data-game="slice">
+      <svg class="pixel-svg" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 3h3v3H3zm11 0h3v3h-3zM8 5h4v2H8zM5 8h3v3H5zm7 0h3v3h-3zM8 11h4v3H8zM3 14h3v3H3zm11 0h3v3h-3z"/></svg>
+      <span>水果大作战</span>
+    </button>
+    <button class="game-btn" type="button" data-game="drums">
+      <svg class="pixel-svg" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7h14v2H3zm0 2h2v7h2v-3h2v3h2v-4h2v4h2v-3h2v3h2V9h2v10H3zM8 2h4v2H8zM6 4h8v2H6z"/></svg>
+      <span>小小鼓手</span>
+    </button>
+  </nav>
+</div>
+
+<div id="startOverlay" class="overlay">
+  <div class="overlay-card">
+    <div class="dino-avatar" aria-hidden="true"><i class="eye left"></i><i class="eye right"></i><i class="mouth"></i><i class="spike"></i></div>
+    <h2>你好，我是小恐龙！</h2>
+    <p>我会在屏幕里陪你玩：跟我做动作、喂我吃水果、挥手切水果。摄像头画面只留在你自己的电脑里，不会上传。</p>
+    <p class="easter-tip">小彩蛋：按一按键盘任意键，或在触控板上滑一滑，我会有惊喜反应。</p>
+    <button id="btnStart" class="big-btn" type="button">开始玩</button>
+    <p class="tiny">建议在 Chrome 浏览器中使用 · 需要允许摄像头权限</p>
+  </div>
+</div>
+
+<div id="restOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <div class="dino-avatar" aria-hidden="true"><i class="eye left"></i><i class="eye right"></i><i class="mouth"></i><i class="spike"></i></div>
+    <h2>休息一下眼睛吧</h2>
+    <p>已经玩了 10 分钟啦。看看远处的桌子或窗外，休息 20 秒再回来。</p>
+    <button id="btnRestDone" class="big-btn" type="button">休息好了</button>
+  </div>
+</div>
+
+<section id="musicPanel" class="panel hidden" aria-label="音乐风格">
+  <div class="panel-head"><h2>音乐风格</h2><button class="close" type="button" data-close="musicPanel">关闭</button></div>
+  <div class="option-list" id="musicOptions"></div>
+  <div class="field row">
+    <span>跟着玩法自动换歌</span>
+    <button id="btnAutoMusic" class="toggle on" type="button">开</button>
+  </div>
+  <div class="field">
+    <label>挑战强度 <output id="intensityOut">0%</output></label>
+    <div class="meter"><i id="intensityBar"></i></div>
+    <p class="tiny">玩得越好，音乐会加入更多铃声和鼓点。停一会儿就会慢慢平静下来。</p>
+  </div>
+</section>
+
+<section id="settingsPanel" class="panel hidden" aria-label="设置">
+  <div class="panel-head"><h2>家长设置</h2><button class="close" type="button" data-close="settingsPanel">关闭</button></div>
+
+  <div class="field">
+    <label for="musicVolume">音乐音量 <output id="musicVolumeOut">35%</output></label>
+    <input id="musicVolume" type="range" min="0" max="100" value="35">
+  </div>
+  <div class="field">
+    <label for="sfxVolume">音效音量 <output id="sfxVolumeOut">60%</output></label>
+    <input id="sfxVolume" type="range" min="0" max="100" value="60">
+  </div>
+  <div class="field row">
+    <span>语音夸奖</span>
+    <button id="btnSpeech" class="toggle on" type="button">开</button>
+  </div>
+  <div class="field row">
+    <span>小朋友模式（矮个子优化）</span>
+    <button id="btnChild" class="toggle on" type="button">开</button>
+  </div>
+  <div class="field row">
+    <span>距离模式</span>
+    <div class="segmented">
+      <button id="btnAuto" class="seg active" type="button">自动</button>
+      <button id="btnManual" class="seg" type="button">手动</button>
+    </div>
+  </div>
+  <div id="manualRow" class="field row hidden">
+    <span>手动切换</span>
+    <div class="segmented">
+      <button class="seg manual-mode active" type="button" data-mode="face">近</button>
+      <button class="seg manual-mode" type="button" data-mode="body">中</button>
+      <button class="seg manual-mode" type="button" data-mode="far">远</button>
+    </div>
+  </div>
+
+  <div class="calib">
+    <h3>距离校准</h3>
+    <p>大人抱着孩子，分别在 30 厘米和 50 厘米处点一下。校准只做一次，之后自动记住。</p>
+    <div class="calib-buttons">
+      <button id="btnCalib30" class="chip" type="button">记录 30 厘米</button>
+      <button id="btnCalib50" class="chip" type="button">记录 50 厘米</button>
+    </div>
+    <p id="calibInfo" class="tiny">未校准 · 使用默认估算</p>
+  </div>
+  <p class="tiny">自我保护：连续玩 10 分钟会提醒休息。所有画面都只在本机处理。</p>
+</section>
+
+<video id="video" playsinline muted autoplay></video>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
